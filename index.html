@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard SEOM - Santa Fe</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <img src="https://i.postimg.cc/yx0s9t6S/lla-logo.png" alt="LLA" />
+        <div>
+          <h1>Dashboard Inteligente <span>SEOM</span></h1>
+          <p>
+            Estimador de recaudación por estacionamiento medido - Ciudad de
+            Santa Fe
+          </p>
+        </div>
+      </header>
+
+      <main>
+        <section class="panel controls">
+          <h2><span class="panel-icon">☷</span>Parámetros</h2>
+
+          <label>Dársenas <b id="vDarsenas"></b></label>
+          <input
+            id="darsenas"
+            type="range"
+            min="1000"
+            max="8000"
+            step="100"
+            value="4500"
+          />
+          <div class="range-limits"><span>1.000</span><span>8.000</span></div>
+
+          <label>Ocupación promedio <b id="vOcupacion"></b></label>
+          <input
+            id="ocupacion"
+            type="range"
+            min="10"
+            max="100"
+            step="1"
+            value="70"
+          />
+          <div class="range-limits"><span>10%</span><span>100%</span></div>
+
+          <label>Horas promedio por vehículo <b id="vHoras"></b></label>
+          <input id="horas" type="range" min="1" max="6" step="0.1" value="2" />
+          <div class="range-limits"><span>1 h</span><span>6 h</span></div>
+          <small class="help-text">
+            <span class="info-dot">i</span>
+            Tiempo promedio que permanece estacionado cada vehículo.
+          </small>
+
+          <label
+            >Autos distintos por dársena por día <b id="vRotacion"></b
+          ></label>
+          <input
+            id="rotacion"
+            type="range"
+            min="1"
+            max="8"
+            step="0.1"
+            value="2.5"
+          />
+          <div class="range-limits"><span>1</span><span>8</span></div>
+          <small class="help-text">
+            <span class="info-dot">i</span>
+            Cantidad de vehículos distintos que utilizan una misma dársena
+            durante un día.
+          </small>
+
+          <label>Tarifa 1.ª hora <b id="vT1"></b></label>
+          <input
+            id="t1"
+            type="range"
+            min="500"
+            max="3000"
+            step="50"
+            value="1000"
+          />
+          <div class="range-limits"><span>$ 500</span><span>$ 3.000</span></div>
+
+          <label>Tarifa 2.ª hora <b id="vT2"></b></label>
+          <input
+            id="t2"
+            type="range"
+            min="500"
+            max="4000"
+            step="50"
+            value="1500"
+          />
+          <div class="range-limits"><span>$ 500</span><span>$ 4.000</span></div>
+
+          <label>Tarifa desde la 3.ª hora <b id="vT3"></b></label>
+          <input
+            id="t3"
+            type="range"
+            min="500"
+            max="5000"
+            step="50"
+            value="1650"
+          />
+          <div class="range-limits"><span>$ 500</span><span>$ 5.000</span></div>
+
+          <button id="reset">↻ Restablecer valores</button>
+        </section>
+
+        <section class="content">
+          <div class="cards">
+            <div class="card">
+              <div class="card-icon">▣</div>
+              <div>
+                <span>Recaudación diaria</span>
+                <strong id="diaria"></strong>
+                <small>Por día</small>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-icon">▣</div>
+              <div>
+                <span>Recaudación semanal</span>
+                <strong id="semanal"></strong>
+                <small>Por semana (5,5 días)</small>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-icon">▣</div>
+              <div>
+                <span>Recaudación mensual</span>
+                <strong id="mensual"></strong>
+                <small>Por mes (24 días)</small>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-icon">▥</div>
+              <div>
+                <span>Recaudación anual</span>
+                <strong id="anual"></strong>
+                <small>Por año (288 días)</small>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-icon">◉</div>
+              <div>
+                <span>Vehículos atendidos por día</span>
+                <strong id="autosDia"></strong>
+                <small>Vehículos distintos por día</small>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-icon">P</div>
+              <div>
+                <span>Ingreso por dársena / día</span>
+                <strong id="porDarsena"></strong>
+                <small>Promedio por lugar disponible</small>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-icon">$</div>
+              <div>
+                <span>Ingreso promedio por vehículo</span>
+                <strong id="ingresoVehiculo"></strong>
+                <small>Recaudación diaria / vehículos atendidos</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts">
+            <div class="chartBox">
+              <h3><span class="title-dot">▮</span>Recaudación estimada</h3>
+              <canvas id="barChart"></canvas>
+            </div>
+
+            <div class="chartBox donut-panel">
+              <h3><span class="title-dot">◔</span>Origen de la recaudación</h3>
+              <div class="donut-wrap">
+                <canvas id="donutChart"></canvas>
+                <div class="donut-legend" id="donutLegend"></div>
+              </div>
+              <div class="effective-rate">
+                <span>Ingreso promedio por hora estacionada</span>
+                <strong id="tarifaEfectiva"></strong>
+              </div>
+            </div>
+
+            <div class="chartBox wide-chart">
+              <h3>
+                <span class="title-dot">⌁</span>Sensibilidad por ocupación
+              </h3>
+              <canvas id="lineChart"></canvas>
+            </div>
+          </div>
+
+          <section class="info-bar">
+            <div class="info-item">
+              <div class="info-icon">◷</div>
+              <div>
+                <span>Horario de funcionamiento SEOM</span>
+                <strong>Lunes a Viernes</strong>
+                <p>07:00-13:00<br />16:00-20:00</p>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">▦</div>
+              <div>
+                <span>Sábados</span>
+                <strong>08:00-13:00</strong>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">$</div>
+              <div>
+                <span>Tarifas progresivas</span>
+                <p>
+                  Primera hora <b id="infoT1"></b><br />
+                  Segunda hora <b id="infoT2"></b><br />
+                  Tercera y siguientes <b id="infoT3"></b>
+                </p>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">◎</div>
+              <div>
+                <span>Supuestos del modelo</span>
+                <p>
+                  Lunes a Viernes: 07:00-13:00 y 16:00-20:00.<br />
+                  Sábados: 08:00-13:00.<br />
+                  Tarifas progresivas configurables.<br />
+                  Los resultados son estimaciones según los parámetros
+                  seleccionados.
+                </p>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="footer">
+        Diseñado por
+        <a href="https://ehenquin.github.io/LinkTreePro/" target="_blank">
+          Dr. Eduardo R. Henquín
+        </a>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
